@@ -164,14 +164,15 @@ const nameI=$('name'),phone=$('phone'),sido=$('sido'),sgg=$('sigungu'),agree=$('
 ['20대','30대','40대','50대','60대','70대','80대','90대'].forEach(a=>{const o=document.createElement('option');o.value=o.textContent=a;age.appendChild(o);});
 Object.keys(REG).forEach(s=>{const o=document.createElement('option');o.value=o.textContent=s;sido.appendChild(o);});
 const valid=()=>nameI.value.trim().length>=2&&/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)&&sido.value&&sgg.value&&age.value&&agree.checked;
-const upd=()=>{btn.disabled=!valid();$('need').classList.toggle('off',agree.checked);err.classList.remove('on');sido.classList.toggle('ph',!sido.value);sgg.classList.toggle('ph',!sgg.value);age.classList.toggle('ph',!age.value);};
+const why=()=>nameI.value.trim().length<2?'이름을 입력해 주세요.':!/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)?'휴대폰 번호를 확인해 주세요.':!(sido.value&&sgg.value)?'사는 지역을 선택해 주세요.':!age.value?'연령대를 선택해 주세요.':'';
+const upd=()=>{btn.disabled=!agree.checked;$('need').classList.toggle('off',agree.checked);err.classList.remove('on');sido.classList.toggle('ph',!sido.value);sgg.classList.toggle('ph',!sgg.value);age.classList.toggle('ph',!age.value);};
 phone.addEventListener('input',()=>{const d=phone.value.replace(/\D/g,'').slice(0,11);phone.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);upd();});
 sido.addEventListener('change',()=>{sgg.innerHTML='<option value="">시/군/구</option>';if(sido.value){REG[sido.value].split(' ').forEach(x=>{const o=document.createElement('option');o.value=o.textContent=x;sgg.appendChild(o);});}sgg.disabled=!sido.value;upd();});
 nameI.addEventListener('input',upd);sgg.addEventListener('change',upd);age.addEventListener('change',upd);agree.addEventListener('change',upd);
 $('more').addEventListener('click',function(){const t=$('terms');t.classList.toggle('on');this.textContent=t.classList.contains('on')?'접기':'내용 보기';});
 const showErr=m=>{err.textContent=m;err.classList.add('on');btn.disabled=false;btn.textContent='상담 신청하기';};
 const ok=()=>{$('form').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});};
-$('form').addEventListener('submit',e=>{e.preventDefault();if(!valid()){showErr('입력 내용을 다시 확인해 주세요.');return;}btn.disabled=true;btn.textContent='접수 중…';
+$('form').addEventListener('submit',e=>{e.preventDefault();if(!agree.checked)return;if(!valid()){showErr(why()||'입력 내용을 다시 확인해 주세요.');return;}btn.disabled=true;btn.textContent='접수 중…';
 const data={name:nameI.value.trim(),phone:phone.value,sido:sido.value,sigungu:sgg.value,age:age.value,agree:agree.checked,website:$('website').value};
 fetch(API,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}).then(ok).catch(()=>showErr('접수에 실패했어요. 잠시 후 다시 시도해 주세요.'));});
 $('again').addEventListener('click',()=>{$('form').reset();sgg.innerHTML='<option value="">시/군/구</option>';sgg.disabled=true;btn.textContent='상담 신청하기';upd();$('done').style.display='none';$('form').style.display='block';});
