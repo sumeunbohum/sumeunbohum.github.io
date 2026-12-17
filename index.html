@@ -41,7 +41,6 @@ select.in:disabled{background-color:#F7F8FA}
 .more{background:none;border:0;font:inherit;font-size:13.5px;color:#4B5563;text-decoration:underline;margin:8px 0 0 36px;cursor:pointer;padding:0}
 .terms{display:none;margin-top:12px;background:#F6F7FA;border-radius:10px;padding:14px;font-size:12.5px;line-height:1.65;color:#4B5563}
 .terms.on{display:block}
-.terms.show{display:block;margin:0 0 14px}
 .terms dt{font-weight:700;color:#111827}
 .terms dd{margin-bottom:8px}
 .btn{width:100%;height:58px;border:0;border-radius:14px;background:#1446C8;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:opacity .15s}
@@ -115,23 +114,9 @@ select.in:disabled{background-color:#F7F8FA}
           <dt>동의를 거부할 권리</dt><dd>동의를 거부할 수 있으며, 거부하시면 상담이 불가합니다.</dd>
         </dl>
       </div>
-      <div class="consent">
-        <dl class="terms show">
-          <dt>제공받는 자</dt><dd>(주)나나컴퍼니·(주)원금융서비스 소속 보험설계사(상담 담당자)</dd>
-          <dt>제공 목적</dt><dd>숨은보험금 확인 및 청구 방법 안내를 위한 상담</dd>
-          <dt>제공 항목</dt><dd>이름, 휴대폰 번호, 사는 지역(시/도, 시/군/구), 연령대</dd>
-          <dt>보유·이용 기간</dt><dd>상담 목적 달성 시까지 (수집일로부터 최대 1년)</dd>
-          <dt>동의를 거부할 권리</dt><dd>동의를 거부할 수 있으며, 거부하시면 상담이 불가합니다.</dd>
-        </dl>
-        <label class="ck">
-          <input type="checkbox" id="agree2">
-          <span class="box"></span>
-          <span class="t">[필수] 위 개인정보 제3자 제공에 동의합니다</span>
-        </label>
-      </div>
       <p class="err" id="err"></p>
       <button class="btn" id="submit" type="submit" disabled>상담 신청하기</button>
-      <p class="need" id="need">개인정보 수집·이용 및 제3자 제공에 동의하셔야 신청할 수 있어요.</p>
+      <p class="need" id="need">개인정보 수집·이용에 동의하셔야 신청할 수 있어요.</p>
     </form>
     <div class="done" id="done">
       <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
@@ -175,20 +160,20 @@ const REG={
 "제주특별자치도":"서귀포시 제주시"};
 const API='https://script.google.com/macros/s/AKfycbydpdUD-WUFBYvac4neAVEqKw_uG4jje99moeeDqtXxe1EFzywxcGgjoUMsKOhFhXKldg/exec';
 const $=id=>document.getElementById(id);
-const nameI=$('name'),phone=$('phone'),sido=$('sido'),sgg=$('sigungu'),agree=$('agree'),btn=$('submit'),err=$('err'),age=$('age'),agree2=$('agree2');
+const nameI=$('name'),phone=$('phone'),sido=$('sido'),sgg=$('sigungu'),agree=$('agree'),btn=$('submit'),err=$('err'),age=$('age');
 ['20대','30대','40대','50대','60대','70대','80대','90대'].forEach(a=>{const o=document.createElement('option');o.value=o.textContent=a;age.appendChild(o);});
 Object.keys(REG).forEach(s=>{const o=document.createElement('option');o.value=o.textContent=s;sido.appendChild(o);});
-const valid=()=>nameI.value.trim().length>=2&&/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)&&sido.value&&sgg.value&&age.value&&agree.checked&&agree2.checked;
+const valid=()=>nameI.value.trim().length>=2&&/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)&&sido.value&&sgg.value&&age.value&&agree.checked;
 const why=()=>nameI.value.trim().length<2?'이름을 입력해 주세요.':!/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)?'휴대폰 번호를 확인해 주세요.':!(sido.value&&sgg.value)?'사는 지역을 선택해 주세요.':!age.value?'연령대를 선택해 주세요.':'';
-const upd=()=>{const ok2=agree.checked&&agree2.checked;btn.disabled=!ok2;$('need').classList.toggle('off',ok2);err.classList.remove('on');sido.classList.toggle('ph',!sido.value);sgg.classList.toggle('ph',!sgg.value);age.classList.toggle('ph',!age.value);};
+const upd=()=>{btn.disabled=!agree.checked;$('need').classList.toggle('off',agree.checked);err.classList.remove('on');sido.classList.toggle('ph',!sido.value);sgg.classList.toggle('ph',!sgg.value);age.classList.toggle('ph',!age.value);};
 phone.addEventListener('input',()=>{const d=phone.value.replace(/\D/g,'').slice(0,11);phone.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);upd();});
 sido.addEventListener('change',()=>{sgg.innerHTML='<option value="">시/군/구</option>';if(sido.value){REG[sido.value].split(' ').forEach(x=>{const o=document.createElement('option');o.value=o.textContent=x;sgg.appendChild(o);});}sgg.disabled=!sido.value;upd();});
-nameI.addEventListener('input',upd);sgg.addEventListener('change',upd);age.addEventListener('change',upd);agree.addEventListener('change',upd);agree2.addEventListener('change',upd);
+nameI.addEventListener('input',upd);sgg.addEventListener('change',upd);age.addEventListener('change',upd);agree.addEventListener('change',upd);
 $('more').addEventListener('click',function(){const t=$('terms');t.classList.toggle('on');this.textContent=t.classList.contains('on')?'접기':'내용 보기';});
 const showErr=m=>{err.textContent=m;err.classList.add('on');btn.disabled=false;btn.textContent='상담 신청하기';};
 const ok=()=>{$('form').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});};
-$('form').addEventListener('submit',e=>{e.preventDefault();if(!(agree.checked&&agree2.checked))return;if(!valid()){showErr(why()||'입력 내용을 다시 확인해 주세요.');return;}btn.disabled=true;btn.textContent='접수 중…';
-const data={name:nameI.value.trim(),phone:phone.value,sido:sido.value,sigungu:sgg.value,age:age.value,agree:agree.checked,agree3p:agree2.checked,website:$('website').value};
+$('form').addEventListener('submit',e=>{e.preventDefault();if(!agree.checked)return;if(!valid()){showErr(why()||'입력 내용을 다시 확인해 주세요.');return;}btn.disabled=true;btn.textContent='접수 중…';
+const data={name:nameI.value.trim(),phone:phone.value,sido:sido.value,sigungu:sgg.value,age:age.value,agree:agree.checked,website:$('website').value};
 fetch(API,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}).then(ok).catch(()=>showErr('접수에 실패했어요. 잠시 후 다시 시도해 주세요.'));});
 $('again').addEventListener('click',()=>{$('form').reset();sgg.innerHTML='<option value="">시/군/구</option>';sgg.disabled=true;btn.textContent='상담 신청하기';upd();$('done').style.display='none';$('form').style.display='block';});
 }
